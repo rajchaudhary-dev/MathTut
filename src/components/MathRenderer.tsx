@@ -6,6 +6,7 @@ import katex from "katex";
 interface MathRendererProps {
   content: string;
   className?: string;
+  theme?: "light" | "dark";
 }
 
 function escapeHtml(str: string): string {
@@ -22,12 +23,12 @@ function formatPlainText(text: string): string {
   // Markdown bold **text**
   res = res.replace(
     /\*\*(.*?)\*\*/g,
-    "<strong class=\"text-slate-100 font-semibold\">$1</strong>"
+    "<strong class=\"font-semibold\">$1</strong>"
   );
   // Markdown italic *text*
   res = res.replace(
     /\*([^\*]+?)\*/g,
-    "<em class=\"text-slate-300 italic\">$1</em>"
+    "<em class=\"italic opacity-90\">$1</em>"
   );
   // Line breaks
   res = res.replace(/\n/g, "<br />");
@@ -90,7 +91,11 @@ function renderMathSnippet(rawMath: string, isBlock: boolean): string {
   }
 }
 
-export function MathRenderer({ content, className = "" }: MathRendererProps) {
+export function MathRenderer({
+  content,
+  className = "",
+  theme = "light",
+}: MathRendererProps) {
   const renderedHtml = useMemo(() => {
     if (!content) return "";
 
@@ -146,7 +151,9 @@ export function MathRenderer({ content, className = "" }: MathRendererProps) {
 
   return (
     <div
-      className={`math-content text-slate-200 leading-relaxed overflow-x-auto ${className}`}
+      className={`math-content leading-relaxed overflow-x-auto ${
+        theme === "dark" ? "text-[#e3e3e8]" : "text-[#1b1b1f]"
+      } ${className}`}
       dangerouslySetInnerHTML={{ __html: renderedHtml }}
     />
   );

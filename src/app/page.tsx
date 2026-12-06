@@ -30,6 +30,7 @@ export default function Home() {
   } | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [loadedDocName, setLoadedDocName] = useState<string | null>(null);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   // Directly capture canvas snapshot and invoke Gemini Math Tutor model
   const handleSolveMath = async (question: string) => {
@@ -108,7 +109,11 @@ export default function Home() {
   };
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-slate-950 font-sans">
+    <main
+      className={`relative h-screen w-screen overflow-hidden font-sans transition-colors ${
+        theme === "dark" ? "bg-[#121212]" : "bg-white"
+      }`}
+    >
       {/* Hidden File Input for PDF / Image Question Bank */}
       <input
         type="file"
@@ -123,6 +128,7 @@ export default function Home() {
         <Whiteboard
           ref={whiteboardRef}
           onCanvasReady={() => setIsReady(true)}
+          onThemeChange={setTheme}
         />
       </div>
 
@@ -154,6 +160,7 @@ export default function Home() {
         loadedDocName={loadedDocName}
         isSolving={isSolving}
         disabled={!isReady}
+        theme={theme}
       />
 
       {/* AI Tutor Slide-out HUD Drawer with KaTeX & TTS voice playback */}
@@ -165,6 +172,7 @@ export default function Home() {
         errorMessage={solveError}
         onRetry={() => handleSolveMath(activeQuestion || "")}
         onViewSnapshot={() => setIsSnapshotModalOpen(true)}
+        theme={theme}
       />
 
       {/* Viewport Canvas Snapshot Inspector Modal */}
@@ -174,6 +182,7 @@ export default function Home() {
         snapshotDataUrl={snapshotUrl}
         captureTimeMs={captureDuration}
         question={activeQuestion}
+        theme={theme}
       />
     </main>
   );

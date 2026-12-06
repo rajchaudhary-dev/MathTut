@@ -23,10 +23,10 @@ const Excalidraw = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full items-center justify-center bg-slate-900 text-slate-400">
+      <div className="flex h-full w-full items-center justify-center bg-white text-slate-500">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
-          <p className="text-sm font-medium">Initializing Math Whiteboard...</p>
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#6965db] border-t-transparent" />
+          <p className="text-sm font-medium text-[#6b6b7b]">Initializing Math Whiteboard...</p>
         </div>
       </div>
     ),
@@ -45,10 +45,11 @@ export interface WhiteboardHandle {
 
 interface WhiteboardProps {
   onCanvasReady?: () => void;
+  onThemeChange?: (theme: "light" | "dark") => void;
 }
 
 export const Whiteboard = forwardRef<WhiteboardHandle, WhiteboardProps>(
-  ({ onCanvasReady }, ref) => {
+  ({ onCanvasReady, onThemeChange }, ref) => {
     const [excalidrawAPI, setExcalidrawAPI] =
       useState<ExcalidrawImperativeAPI | null>(null);
     const [exportToBlobFn, setExportToBlobFn] = useState<any>(null);
@@ -58,6 +59,7 @@ export const Whiteboard = forwardRef<WhiteboardHandle, WhiteboardProps>(
 
     const containerRef = useRef<HTMLDivElement>(null);
     const docBoundsRef = useRef<{ width: number; height: number } | null>(null);
+    const lastThemeRef = useRef<"light" | "dark">("light");
 
     useEffect(() => {
       setIsMounted(true);
@@ -467,8 +469,8 @@ export const Whiteboard = forwardRef<WhiteboardHandle, WhiteboardProps>(
 
     if (!isMounted) {
       return (
-        <div className="flex h-full w-full items-center justify-center bg-slate-900 text-slate-400">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+        <div className="flex h-full w-full items-center justify-center bg-white text-slate-500">
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#6965db] border-t-transparent" />
         </div>
       );
     }
@@ -482,6 +484,13 @@ export const Whiteboard = forwardRef<WhiteboardHandle, WhiteboardProps>(
           excalidrawAPI={(api) => {
             setExcalidrawAPI(api);
             onCanvasReady?.();
+          }}
+          onChange={(_elements, appState) => {
+            const nextTheme = appState.theme === "dark" ? "dark" : "light";
+            if (nextTheme !== lastThemeRef.current) {
+              lastThemeRef.current = nextTheme;
+              onThemeChange?.(nextTheme);
+            }
           }}
           initialData={{
             appState: {

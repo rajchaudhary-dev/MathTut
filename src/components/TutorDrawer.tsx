@@ -5,14 +5,12 @@ import {
   X,
   Volume2,
   VolumeX,
-  Sparkles,
+  Sigma,
   AlertTriangle,
   Lightbulb,
   BookOpen,
   CheckCircle2,
   RotateCcw,
-  ChevronRight,
-  ChevronLeft,
   Camera,
 } from "lucide-react";
 import { MathRenderer } from "./MathRenderer";
@@ -36,6 +34,7 @@ interface TutorDrawerProps {
   errorMessage?: string | null;
   onRetry?: () => void;
   onViewSnapshot?: () => void;
+  theme?: "light" | "dark";
 }
 
 export function TutorDrawer({
@@ -46,7 +45,9 @@ export function TutorDrawer({
   errorMessage = null,
   onRetry,
   onViewSnapshot,
+  theme = "light",
 }: TutorDrawerProps) {
+  const isDark = theme === "dark";
   const [activeTab, setActiveTab] = useState<"guidance" | "concept" | "solution">(
     "guidance"
   );
@@ -92,82 +93,128 @@ export function TutorDrawer({
 
   if (!isOpen) return null;
 
+  const islandClass = isDark
+    ? "border border-white/[0.08] bg-[#232329] text-[#e3e3e8] shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_4px_16px_rgba(0,0,0,0.45)]"
+    : "border border-black/[0.06] bg-white text-[#1b1b1f] shadow-[0_0_0_1px_rgba(0,0,0,0.03),0_1px_4px_rgba(0,0,0,0.06),0_6px_16px_rgba(0,0,0,0.04)]";
+
+  const borderSubtle = isDark ? "border-white/[0.08]" : "border-black/[0.06]";
+  const mutedText = isDark ? "text-[#9b9ba8]" : "text-[#6b6b7b]";
+  const iconBtnClass = isDark
+    ? "text-[#9b9ba8] hover:bg-[#2e2d39] hover:text-[#e3e3e8]"
+    : "text-[#6b6b7b] hover:bg-[#f1f0ff] hover:text-[#1b1b1f]";
+
   return (
-    <aside className="fixed top-0 right-0 z-40 flex h-full w-full max-w-md flex-col border-l border-slate-800 bg-slate-900/95 backdrop-blur-xl shadow-2xl text-slate-100 transition-all duration-300">
+    <aside
+      className={`fixed inset-0 sm:inset-auto sm:top-4 sm:right-4 sm:bottom-4 z-40 flex w-full sm:w-[376px] flex-col sm:rounded-xl transition-all duration-200 overflow-hidden ${islandClass}`}
+    >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4 bg-slate-950/60">
+      <div
+        className={`flex items-center justify-between border-b px-4 py-3 ${borderSubtle}`}
+      >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/30">
-            <Sparkles className="h-4 w-4" />
+          <div
+            className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+              isDark
+                ? "bg-[#2e2d39] text-[#a8a5ff]"
+                : "bg-[#f1f0ff] text-[#5b57d1]"
+            }`}
+          >
+            <Sigma className="h-4 w-4" strokeWidth={2} />
           </div>
           <div>
-            <h2 className="text-sm font-bold tracking-tight">AI Math Tutor</h2>
-            <p className="text-[11px] text-slate-400">
+            <h2 className="text-sm font-semibold tracking-tight">
+              Math Tutor
+            </h2>
+            <p className={`text-[11px] ${mutedText}`}>
               {isLoading ? "Analyzing whiteboard..." : "Feedback & Solution"}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           {onViewSnapshot && (
             <button
               onClick={onViewSnapshot}
-              className="rounded-xl p-2 text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition"
+              className={`rounded-lg p-2 transition ${iconBtnClass}`}
               title="View Canvas Snapshot"
             >
-              <Camera className="h-4 w-4" />
+              <Camera className="h-4 w-4" strokeWidth={1.75} />
             </button>
           )}
 
           {solution?.voiceSummary && (
             <button
               onClick={toggleSpeech}
-              className={`rounded-xl p-2 transition ${
+              className={`rounded-lg p-2 transition ${
                 isSpeaking
-                  ? "bg-indigo-600 text-white animate-pulse"
-                  : "text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+                  ? isDark
+                    ? "bg-[#403e6a] text-[#a8a5ff]"
+                    : "bg-[#e0dfff] text-[#030064]"
+                  : iconBtnClass
               }`}
               title={isSpeaking ? "Mute Voice" : "Listen to Explanation"}
             >
               {isSpeaking ? (
-                <Volume2 className="h-4 w-4" />
+                <Volume2 className="h-4 w-4" strokeWidth={1.75} />
               ) : (
-                <VolumeX className="h-4 w-4" />
+                <VolumeX className="h-4 w-4" strokeWidth={1.75} />
               )}
             </button>
           )}
 
           <button
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition"
+            className={`rounded-lg p-2 transition ${iconBtnClass}`}
             title="Close Tutor Panel"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
       </div>
 
       {isLoading ? (
-        <div className="flex flex-1 flex-col items-center justify-center p-8 text-center text-slate-400">
-          <div className="h-10 w-10 animate-spin rounded-full border-3 border-indigo-500 border-t-transparent mb-4" />
-          <h3 className="text-sm font-semibold text-slate-200">
+        <div
+          className={`flex flex-1 flex-col items-center justify-center p-8 text-center ${mutedText}`}
+        >
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#6965db] border-t-transparent mb-4" />
+          <h3
+            className={`text-sm font-semibold ${
+              isDark ? "text-[#e3e3e8]" : "text-[#1b1b1f]"
+            }`}
+          >
             Examining Whiteboard
           </h3>
-          <p className="text-xs text-slate-400 mt-1 max-w-xs">
+          <p className="text-xs mt-1 max-w-xs leading-relaxed">
             Reading handwritten equations, checking for mistakes, and formulating your steps...
           </p>
         </div>
       ) : errorMessage ? (
-        <div className="flex flex-1 flex-col items-center justify-center p-8 text-center text-slate-300">
-          <div className="h-12 w-12 rounded-2xl bg-rose-500/10 flex items-center justify-center text-rose-400 mb-3 border border-rose-500/20">
-            <AlertTriangle className="h-6 w-6" />
+        <div
+          className={`flex flex-1 flex-col items-center justify-center p-8 text-center ${mutedText}`}
+        >
+          <div
+            className={`h-11 w-11 rounded-xl flex items-center justify-center mb-3 border ${
+              isDark
+                ? "bg-rose-950/30 text-rose-400 border-rose-500/30"
+                : "bg-rose-50 text-rose-600 border-rose-200"
+            }`}
+          >
+            <AlertTriangle className="h-5 w-5" />
           </div>
-          <h3 className="text-sm font-semibold text-slate-100">Analysis Notice</h3>
-          <p className="text-xs text-slate-400 mt-1.5 max-w-xs leading-relaxed">{errorMessage}</p>
+          <h3
+            className={`text-sm font-semibold ${
+              isDark ? "text-[#e3e3e8]" : "text-[#1b1b1f]"
+            }`}
+          >
+            Analysis Notice
+          </h3>
+          <p className="text-xs mt-1.5 max-w-xs leading-relaxed">
+            {errorMessage}
+          </p>
           {onRetry && (
             <button
               onClick={onRetry}
-              className="mt-4 flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/30 active:scale-95"
+              className="mt-4 flex items-center gap-1.5 rounded-lg bg-[#6965db] hover:bg-[#5b57d1] px-4 py-2 text-xs font-medium text-white transition active:scale-95"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Retry Question</span>
@@ -178,19 +225,31 @@ export function TutorDrawer({
         <>
           {/* User Question Prompt pill */}
           {solution.question && (
-            <div className="border-b border-slate-800 bg-slate-950/40 px-5 py-2.5 text-xs text-slate-300 italic">
+            <div
+              className={`border-b px-4 py-2 text-xs italic ${borderSubtle} ${
+                isDark
+                  ? "bg-[#18181c] text-[#b4b4c0]"
+                  : "bg-[#f8f8fc] text-[#6b6b7b]"
+              }`}
+            >
               &ldquo;{solution.question}&rdquo;
             </div>
           )}
 
           {/* Navigation Tabs */}
-          <div className="flex border-b border-slate-800 bg-slate-950/30 px-3 pt-2">
+          <div
+            className={`flex border-b px-3 pt-1.5 gap-1 ${borderSubtle} ${
+              isDark ? "bg-[#1c1c21]" : "bg-[#fafafa]"
+            }`}
+          >
             <button
               onClick={() => setActiveTab("guidance")}
-              className={`flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold transition ${
+              className={`flex items-center gap-1.5 border-b-2 px-2.5 py-2 text-xs font-medium transition ${
                 activeTab === "guidance"
-                  ? "border-indigo-500 text-indigo-400"
-                  : "border-transparent text-slate-400 hover:text-slate-200"
+                  ? "border-[#6965db] text-[#6965db]"
+                  : `border-transparent ${mutedText} ${
+                      isDark ? "hover:text-[#e3e3e8]" : "hover:text-[#1b1b1f]"
+                    }`
               }`}
             >
               <Lightbulb className="h-3.5 w-3.5" />
@@ -198,10 +257,12 @@ export function TutorDrawer({
             </button>
             <button
               onClick={() => setActiveTab("concept")}
-              className={`flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold transition ${
+              className={`flex items-center gap-1.5 border-b-2 px-2.5 py-2 text-xs font-medium transition ${
                 activeTab === "concept"
-                  ? "border-indigo-500 text-indigo-400"
-                  : "border-transparent text-slate-400 hover:text-slate-200"
+                  ? "border-[#6965db] text-[#6965db]"
+                  : `border-transparent ${mutedText} ${
+                      isDark ? "hover:text-[#e3e3e8]" : "hover:text-[#1b1b1f]"
+                    }`
               }`}
             >
               <BookOpen className="h-3.5 w-3.5" />
@@ -209,10 +270,12 @@ export function TutorDrawer({
             </button>
             <button
               onClick={() => setActiveTab("solution")}
-              className={`flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold transition ${
+              className={`flex items-center gap-1.5 border-b-2 px-2.5 py-2 text-xs font-medium transition ${
                 activeTab === "solution"
-                  ? "border-indigo-500 text-indigo-400"
-                  : "border-transparent text-slate-400 hover:text-slate-200"
+                  ? "border-[#6965db] text-[#6965db]"
+                  : `border-transparent ${mutedText} ${
+                      isDark ? "hover:text-[#e3e3e8]" : "hover:text-[#1b1b1f]"
+                    }`
               }`}
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
@@ -221,46 +284,78 @@ export function TutorDrawer({
           </div>
 
           {/* Drawer Body Content */}
-          <div className="flex-1 overflow-y-auto p-5 space-y-4">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3">
             {activeTab === "guidance" && (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {/* Spoken Explanation Card */}
-                <div className="rounded-2xl border border-indigo-500/20 bg-indigo-950/20 p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="flex items-center gap-1.5 text-xs font-bold text-indigo-400">
+                <div
+                  className={`rounded-xl border p-3.5 ${
+                    isDark
+                      ? "border-[#403e6a] bg-[#2a293a]"
+                      : "border-[#e0dfff] bg-[#f5f4ff]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span
+                      className={`flex items-center gap-1.5 text-xs font-semibold ${
+                        isDark ? "text-[#a8a5ff]" : "text-[#5b57d1]"
+                      }`}
+                    >
                       <Volume2 className="h-3.5 w-3.5" /> Spoken Feedback
                     </span>
                     <button
                       onClick={toggleSpeech}
-                      className="text-[11px] font-medium text-indigo-400 hover:underline"
+                      className={`text-[11px] font-medium hover:underline ${
+                        isDark ? "text-[#a8a5ff]" : "text-[#5b57d1]"
+                      }`}
                     >
                       {isSpeaking ? "Pause" : "Play Voice"}
                     </button>
                   </div>
-                  <p className="text-xs text-slate-200 leading-relaxed">
+                  <p className="text-xs leading-relaxed">
                     {solution.voiceSummary}
                   </p>
                 </div>
 
                 {/* Mistake Alert Banner */}
                 {solution.mistakeFound ? (
-                  <div className="rounded-2xl border border-rose-500/30 bg-rose-950/20 p-4">
-                    <div className="flex items-center gap-2 text-xs font-bold text-rose-400 mb-1">
+                  <div
+                    className={`rounded-xl border p-3.5 ${
+                      isDark
+                        ? "border-rose-500/30 bg-rose-950/25"
+                        : "border-rose-200/90 bg-rose-50/80"
+                    }`}
+                  >
+                    <div
+                      className={`flex items-center gap-1.5 text-xs font-semibold mb-1 ${
+                        isDark ? "text-rose-400" : "text-rose-700"
+                      }`}
+                    >
                       <AlertTriangle className="h-4 w-4" />
                       <span>Mistake Detected</span>
                     </div>
-                    <p className="text-xs text-slate-200">
+                    <p className="text-xs leading-relaxed">
                       {solution.mistakeLocation ||
                         "A calculation slip was found in your steps."}
                     </p>
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-4">
-                    <div className="flex items-center gap-2 text-xs font-bold text-emerald-400 mb-1">
+                  <div
+                    className={`rounded-xl border p-3.5 ${
+                      isDark
+                        ? "border-emerald-500/30 bg-emerald-950/25"
+                        : "border-emerald-200/90 bg-emerald-50/80"
+                    }`}
+                  >
+                    <div
+                      className={`flex items-center gap-1.5 text-xs font-semibold mb-1 ${
+                        isDark ? "text-emerald-400" : "text-emerald-700"
+                      }`}
+                    >
                       <CheckCircle2 className="h-4 w-4" />
                       <span>Working Looks Solid!</span>
                     </div>
-                    <p className="text-xs text-slate-300">
+                    <p className="text-xs leading-relaxed">
                       No errors spotted in your written steps so far.
                     </p>
                   </div>
@@ -268,35 +363,62 @@ export function TutorDrawer({
 
                 {/* Next Step Hint Card */}
                 {solution.hint && (
-                  <div className="rounded-2xl border border-amber-500/20 bg-amber-950/20 p-4">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-amber-400 mb-1.5">
+                  <div
+                    className={`rounded-xl border p-3.5 ${
+                      isDark
+                        ? "border-amber-500/25 bg-amber-950/25"
+                        : "border-amber-200/90 bg-amber-50/80"
+                    }`}
+                  >
+                    <div
+                      className={`flex items-center gap-1.5 text-xs font-semibold mb-1.5 ${
+                        isDark ? "text-amber-400" : "text-amber-700"
+                      }`}
+                    >
                       <Lightbulb className="h-4 w-4" />
                       <span>Next Step Hint</span>
                     </div>
-                    <MathRenderer content={solution.hint} className="text-xs" />
+                    <MathRenderer
+                      content={solution.hint}
+                      className="text-xs"
+                      theme={theme}
+                    />
                   </div>
                 )}
               </div>
             )}
 
             {activeTab === "concept" && (
-              <div className="space-y-4">
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
-                  <h3 className="text-xs font-bold text-slate-300 mb-2 uppercase tracking-wider">
+              <div className="space-y-3">
+                <div
+                  className={`rounded-xl border p-3.5 ${borderSubtle} ${
+                    isDark ? "bg-[#18181c]" : "bg-[#f8f8fc]"
+                  }`}
+                >
+                  <h3
+                    className={`text-[11px] font-semibold mb-2 uppercase tracking-wider ${mutedText}`}
+                  >
                     Core Formula & Theory
                   </h3>
                   <MathRenderer
                     content={solution.concept || "No specific theory required."}
                     className="text-xs"
+                    theme={theme}
                   />
                 </div>
               </div>
             )}
 
             {activeTab === "solution" && (
-              <div className="space-y-4">
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
-                  <h3 className="text-xs font-bold text-slate-300 mb-3 uppercase tracking-wider">
+              <div className="space-y-3">
+                <div
+                  className={`rounded-xl border p-3.5 ${borderSubtle} ${
+                    isDark ? "bg-[#18181c]" : "bg-[#f8f8fc]"
+                  }`}
+                >
+                  <h3
+                    className={`text-[11px] font-semibold mb-2.5 uppercase tracking-wider ${mutedText}`}
+                  >
                     Step-by-Step Derivation
                   </h3>
                   <MathRenderer
@@ -304,6 +426,7 @@ export function TutorDrawer({
                       solution.stepByStepSolution || "Solution generated."
                     }
                     className="text-xs"
+                    theme={theme}
                   />
                 </div>
               </div>

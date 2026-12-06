@@ -4,15 +4,18 @@ import React, { useState, useRef, useEffect } from "react";
 import {
   Mic,
   Square,
-  Sparkles,
   BookOpen,
   Focus,
   Loader2,
   X,
   AlertCircle,
-  Zap,
+  SlidersHorizontal,
   ChevronDown,
-  Bot,
+  ArrowUp,
+  ListChecks,
+  SearchCheck,
+  Lightbulb,
+  Sigma,
 } from "lucide-react";
 
 interface MathDockProps {
@@ -23,6 +26,7 @@ interface MathDockProps {
   loadedDocName?: string | null;
   isSolving: boolean;
   disabled?: boolean;
+  theme?: "light" | "dark";
 }
 
 export function MathDock({
@@ -33,7 +37,9 @@ export function MathDock({
   loadedDocName,
   isSolving,
   disabled = false,
+  theme = "light",
 }: MathDockProps) {
+  const isDark = theme === "dark";
   const [queryText, setQueryText] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
@@ -299,21 +305,47 @@ export function MathDock({
     return `${mins}:${s < 10 ? "0" : ""}${s}`;
   };
 
+  const islandClass = isDark
+    ? "border border-white/[0.08] bg-[#232329] text-[#e3e3e8] shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_4px_16px_rgba(0,0,0,0.45)]"
+    : "border border-black/[0.06] bg-white text-[#1b1b1f] shadow-[0_0_0_1px_rgba(0,0,0,0.03),0_1px_4px_rgba(0,0,0,0.06),0_6px_16px_rgba(0,0,0,0.04)]";
+
+  const toolBtnClass = isDark
+    ? "text-[#e3e3e8] hover:bg-[#2e2d39]"
+    : "text-[#1b1b1f] hover:bg-[#f1f0ff]";
+
+  const activeToolBtnClass = isDark
+    ? "bg-[#403e6a] text-[#a8a5ff]"
+    : "bg-[#e0dfff] text-[#030064]";
+
+  const dividerClass = isDark ? "bg-white/[0.1]" : "bg-[#e8e7f4]";
+
   // If minimized: show ultra-compact floating pill at the bottom center
   if (isMinimized) {
     return (
       <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 font-sans select-none pointer-events-auto">
         <button
           onClick={() => setIsMinimized(false)}
-          className="flex items-center gap-2 rounded-full border border-indigo-500/30 bg-slate-900/90 px-3.5 py-1.5 text-xs font-semibold text-slate-100 backdrop-blur-xl shadow-2xl transition hover:bg-slate-800 hover:border-indigo-500 active:scale-95"
+          className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium transition active:scale-95 ${islandClass} ${
+            isDark ? "hover:bg-[#2e2d39]" : "hover:bg-[#f8f8fc]"
+          }`}
           title="Open AI Tutor dock"
         >
-          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-tr from-indigo-500 to-violet-500 text-white">
-            <Sparkles className="h-3 w-3" />
+          <div
+            className={`flex h-5 w-5 items-center justify-center rounded-md ${
+              isDark
+                ? "bg-[#2e2d39] text-[#a8a5ff]"
+                : "bg-[#f1f0ff] text-[#5b57d1]"
+            }`}
+          >
+            <Sigma className="h-3.5 w-3.5" strokeWidth={2} />
           </div>
-          <span>MathScribe AI</span>
+          <span>Math Tutor</span>
           {isDocumentLoaded && loadedDocName && (
-            <span className="text-[10px] text-indigo-400 font-normal truncate max-w-[100px]">
+            <span
+              className={`text-[11px] font-normal truncate max-w-[110px] ${
+                isDark ? "text-[#a8a5ff]" : "text-[#6965db]"
+              }`}
+            >
               {loadedDocName}
             </span>
           )}
@@ -323,17 +355,25 @@ export function MathDock({
   }
 
   return (
-    <div className="fixed bottom-2.5 left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-20px)] max-w-xl font-sans select-none pointer-events-auto">
+    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-24px)] max-w-xl font-sans select-none pointer-events-auto">
       {/* Discreet Notice Toast */}
       {micNotice && (
-        <div className="mb-1.5 flex items-center justify-between rounded-xl border border-amber-500/40 bg-slate-900/95 px-3 py-1.5 text-xs text-amber-300 backdrop-blur-md shadow-lg">
+        <div
+          className={`mb-2 flex items-center justify-between rounded-xl px-3 py-2 text-xs ${islandClass} ${
+            isDark ? "text-amber-300" : "text-amber-700"
+          }`}
+        >
           <div className="flex items-center gap-1.5 truncate">
-            <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <AlertCircle
+              className={`h-3.5 w-3.5 shrink-0 ${
+                isDark ? "text-amber-400" : "text-amber-600"
+              }`}
+            />
             <span className="truncate">{micNotice}</span>
           </div>
           <button
             onClick={() => setMicNotice(null)}
-            className="ml-2 text-slate-400 hover:text-slate-100"
+            className={`ml-2 rounded-md p-0.5 transition ${toolBtnClass}`}
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -342,32 +382,33 @@ export function MathDock({
 
       {/* Floating Popover Quick Prompts Menu (Only visible when toggled) */}
       {showQuickMenu && (
-        <div className="mb-2 rounded-2xl border border-slate-700/80 bg-slate-900/95 p-2 backdrop-blur-xl shadow-2xl animate-fade-in">
-          <div className="flex items-center justify-between px-2 pb-1.5 border-b border-slate-800 text-[11px] font-semibold text-slate-400">
-            <span>Quick Tutor Actions</span>
+        <div className={`mb-2 rounded-xl p-1.5 animate-fade-in ${islandClass}`}>
+          <div
+            className={`flex items-center justify-between px-2 pb-1.5 mb-1 border-b text-[11px] font-medium ${
+              isDark
+                ? "border-white/[0.08] text-[#9b9ba8]"
+                : "border-black/[0.06] text-[#6b6b7b]"
+            }`}
+          >
+            <span>Quick actions</span>
             <button
               onClick={() => setShowQuickMenu(false)}
-              className="text-slate-500 hover:text-slate-200"
+              className={`rounded-md p-0.5 transition ${toolBtnClass}`}
             >
               <X className="h-3 w-3" />
             </button>
           </div>
-          <div className="grid grid-cols-2 gap-1.5 pt-1.5">
+          <div className="grid grid-cols-2 gap-1">
             <button
               onClick={() =>
                 handleQuickPrompt(
                   "Check my mathematical steps, find any mistakes, and guide me on the next step."
                 )
               }
-              className="flex items-center gap-2 rounded-xl bg-slate-800/80 p-2 text-left text-xs text-slate-200 transition hover:bg-indigo-600/30 hover:text-white"
+              className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition ${toolBtnClass}`}
             >
-              <Sparkles className="h-3.5 w-3.5 text-indigo-400 shrink-0" />
-              <div className="truncate">
-                <p className="font-semibold text-[11px]">Check Steps</p>
-                <p className="text-[10px] text-slate-400 truncate">
-                  Diagnose handwritten work
-                </p>
-              </div>
+              <ListChecks className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">Check steps</span>
             </button>
 
             <button
@@ -376,15 +417,10 @@ export function MathDock({
                   "Is there a mistake in my written steps? If so, which line and what is the error?"
                 )
               }
-              className="flex items-center gap-2 rounded-xl bg-slate-800/80 p-2 text-left text-xs text-slate-200 transition hover:bg-rose-600/30 hover:text-white"
+              className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition ${toolBtnClass}`}
             >
-              <span className="text-rose-400 font-bold shrink-0">🔍</span>
-              <div className="truncate">
-                <p className="font-semibold text-[11px]">Find Mistake</p>
-                <p className="text-[10px] text-slate-400 truncate">
-                  Pinpoint algebra/sign slip
-                </p>
-              </div>
+              <SearchCheck className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">Find mistake</span>
             </button>
 
             <button
@@ -393,15 +429,10 @@ export function MathDock({
                   "Give me a pedagogical hint for what to write next without giving away the answer."
                 )
               }
-              className="flex items-center gap-2 rounded-xl bg-slate-800/80 p-2 text-left text-xs text-slate-200 transition hover:bg-amber-600/30 hover:text-white"
+              className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition ${toolBtnClass}`}
             >
-              <span className="text-amber-400 font-bold shrink-0">💡</span>
-              <div className="truncate">
-                <p className="font-semibold text-[11px]">Next Hint</p>
-                <p className="text-[10px] text-slate-400 truncate">
-                  Clue without full spoiler
-                </p>
-              </div>
+              <Lightbulb className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">Next hint</span>
             </button>
 
             <button
@@ -410,36 +441,33 @@ export function MathDock({
                   "Provide the complete step-by-step mathematical derivation."
                 )
               }
-              className="flex items-center gap-2 rounded-xl bg-slate-800/80 p-2 text-left text-xs text-slate-200 transition hover:bg-emerald-600/30 hover:text-white"
+              className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition ${toolBtnClass}`}
             >
-              <span className="text-emerald-400 font-bold shrink-0">📐</span>
-              <div className="truncate">
-                <p className="font-semibold text-[11px]">Full Steps</p>
-                <p className="text-[10px] text-slate-400 truncate">
-                  Complete LaTeX derivation
-                </p>
-              </div>
+              <Sigma className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">Full steps</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* Main Single Minimal Bar (Height ~44px, Zero Screen Clutter) */}
-      <div className="flex items-center gap-1.5 rounded-2xl border border-slate-700/70 bg-slate-900/90 p-1.5 backdrop-blur-xl shadow-2xl text-slate-100">
-        {/* PDF Import Button (Compact) */}
+      {/* Main Single Minimal Bar matching Excalidraw's native Island toolbar */}
+      <div className={`flex items-center gap-1 rounded-xl p-1 ${islandClass}`}>
+        {/* PDF Import Button */}
         <button
           onClick={onImportClick}
           disabled={disabled || isSolving}
-          className="relative shrink-0 flex h-8 w-8 items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 transition hover:bg-slate-700 hover:text-white active:scale-95 disabled:opacity-50"
+          className={`relative shrink-0 flex h-9 w-9 items-center justify-center rounded-lg transition active:scale-95 disabled:opacity-40 ${
+            isDocumentLoaded ? activeToolBtnClass : toolBtnClass
+          }`}
           title={
             isDocumentLoaded
               ? `Loaded: ${loadedDocName || "PDF"}. Click to import another.`
               : "Import PDF or Image"
           }
         >
-          <BookOpen className="h-4 w-4 text-indigo-400" />
+          <BookOpen className="h-4 w-4" strokeWidth={1.75} />
           {isDocumentLoaded && (
-            <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500" />
           )}
         </button>
 
@@ -448,24 +476,26 @@ export function MathDock({
           <button
             onClick={onRecenterClick}
             disabled={disabled || isSolving}
-            className="shrink-0 flex h-8 w-8 items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 transition hover:bg-slate-700 hover:text-white active:scale-95"
+            className={`shrink-0 flex h-9 w-9 items-center justify-center rounded-lg transition active:scale-95 disabled:opacity-40 ${toolBtnClass}`}
             title="Recenter Document"
           >
-            <Focus className="h-4 w-4 text-indigo-400" />
+            <Focus className="h-4 w-4" strokeWidth={1.75} />
           </button>
         )}
+
+        <div className={`mx-0.5 h-5 w-px shrink-0 ${dividerClass}`} />
 
         {/* Mic Button: Tap to Talk */}
         <button
           type="button"
           onClick={handleMicToggle}
           disabled={disabled || isSolving || isTranscribing}
-          className={`relative shrink-0 flex h-8 w-8 items-center justify-center rounded-xl font-bold transition shadow-md active:scale-95 disabled:opacity-50 ${
+          className={`relative shrink-0 flex h-9 w-9 items-center justify-center rounded-lg transition active:scale-95 disabled:opacity-40 ${
             isRecording
-              ? "bg-rose-600 text-white shadow-rose-600/40 animate-pulse ring-2 ring-rose-400"
+              ? "bg-rose-500 text-white animate-pulse"
               : isTranscribing
-              ? "bg-amber-600 text-white"
-              : "bg-indigo-600 text-white hover:bg-indigo-500 shadow-indigo-600/30"
+              ? "bg-amber-500 text-white"
+              : toolBtnClass
           }`}
           title={
             isRecording
@@ -476,35 +506,49 @@ export function MathDock({
           {isTranscribing ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : isRecording ? (
-            <Square className="h-3 w-3 fill-white" />
+            <Square className="h-3.5 w-3.5 fill-white" />
           ) : (
-            <Mic className="h-4 w-4" />
+            <Mic className="h-4 w-4" strokeWidth={1.75} />
           )}
         </button>
 
         {/* Input Form: Live Transcript or Typed Text */}
         <form
           onSubmit={handleFormSubmit}
-          className="flex-1 flex items-center min-w-0"
+          className="flex-1 flex items-center gap-1 min-w-0"
         >
-          <div className="relative flex-1 flex items-center">
+          <div className="relative flex-1 flex items-center min-w-0">
             {isRecording ? (
-              <div className="flex-1 flex items-center gap-1.5 rounded-xl bg-rose-950/40 border border-rose-500/40 px-2.5 py-1 text-xs text-rose-200">
-                <span className="relative flex h-2 w-2">
+              <div
+                className={`flex-1 flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs ${
+                  isDark
+                    ? "bg-rose-950/40 border-rose-500/40 text-rose-200"
+                    : "bg-rose-50 border-rose-200 text-rose-700"
+                }`}
+              >
+                <span className="relative flex h-2 w-2 shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500" />
                 </span>
-                <span className="font-semibold text-rose-300 text-[11px]">
+                <span className="font-semibold text-[11px] shrink-0">
                   {formatSeconds(recordingSeconds)}
                 </span>
-                <span className="truncate italic text-rose-100 text-[11px]">
+                <span className="truncate italic text-[11px]">
                   {queryText || "Speak now, tap stop when done..."}
                 </span>
               </div>
             ) : isTranscribing ? (
-              <div className="flex-1 flex items-center gap-1.5 rounded-xl bg-amber-950/40 border border-amber-500/40 px-2.5 py-1 text-xs text-amber-200">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-400" />
-                <span className="text-[11px]">Transcribing with Gemini...</span>
+              <div
+                className={`flex-1 flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs ${
+                  isDark
+                    ? "bg-amber-950/40 border-amber-500/40 text-amber-200"
+                    : "bg-amber-50 border-amber-200 text-amber-700"
+                }`}
+              >
+                <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
+                <span className="text-[11px] truncate">
+                  Transcribing with Gemini...
+                </span>
               </div>
             ) : (
               <input
@@ -512,9 +556,13 @@ export function MathDock({
                 type="text"
                 value={queryText}
                 onChange={(e) => setQueryText(e.target.value)}
-                placeholder="Ask question or tap Mic..."
+                placeholder="Ask a math question or tap mic..."
                 disabled={disabled || isSolving}
-                className="w-full rounded-xl bg-slate-950/80 px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-400 border border-slate-700/80 focus:outline-none focus:border-indigo-500 disabled:opacity-50"
+                className={`h-9 w-full rounded-lg px-2.5 pr-7 text-xs border border-transparent transition focus:outline-none disabled:opacity-40 ${
+                  isDark
+                    ? "bg-[#18181c] text-[#e3e3e8] placeholder-[#868696] focus:bg-[#121216] focus:border-[#6965db]/60"
+                    : "bg-[#f5f5fa] text-[#1b1b1f] placeholder-[#8c8c9e] focus:bg-white focus:border-[#6965db]/40"
+                }`}
               />
             )}
 
@@ -522,7 +570,11 @@ export function MathDock({
               <button
                 type="button"
                 onClick={() => setQueryText("")}
-                className="absolute right-2 text-slate-400 hover:text-slate-200"
+                className={`absolute right-2 rounded p-0.5 transition ${
+                  isDark
+                    ? "text-[#868696] hover:text-[#e3e3e8]"
+                    : "text-[#8c8c9e] hover:text-[#1b1b1f]"
+                }`}
               >
                 <X className="h-3 w-3" />
               </button>
@@ -534,42 +586,42 @@ export function MathDock({
             type="button"
             onClick={() => setShowQuickMenu(!showQuickMenu)}
             disabled={disabled || isSolving || isRecording}
-            className={`ml-1 shrink-0 flex h-8 w-8 items-center justify-center rounded-xl transition ${
-              showQuickMenu
-                ? "bg-indigo-600 text-white"
-                : "bg-slate-800/80 text-amber-400 hover:bg-slate-700 hover:text-amber-300"
+            className={`shrink-0 flex h-9 w-9 items-center justify-center rounded-lg transition disabled:opacity-40 ${
+              showQuickMenu ? activeToolBtnClass : toolBtnClass
             }`}
-            title="Quick Tutor Prompts"
+            title="Quick actions"
           >
-            <Zap className="h-3.5 w-3.5" />
+            <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} />
           </button>
 
-          {/* Ask AI Submit Button */}
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={disabled || isSolving || isTranscribing}
-            className="ml-1 shrink-0 flex items-center gap-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-indigo-600/30 transition active:scale-95 disabled:opacity-50"
-            title="Ask AI Math Tutor"
+            className="shrink-0 flex h-9 items-center gap-1.5 rounded-lg bg-[#6965db] hover:bg-[#5b57d1] px-3 text-xs font-medium text-white transition active:scale-95 disabled:opacity-40"
+            title="Check & solve"
           >
             {isSolving ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <>
-                <Sparkles className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Ask AI</span>
+                <ArrowUp className="h-3.5 w-3.5" strokeWidth={2} />
+                <span className="hidden sm:inline">Solve</span>
               </>
             )}
           </button>
         </form>
 
+        <div className={`mx-0.5 h-5 w-px shrink-0 ${dividerClass}`} />
+
         {/* Minimize Button */}
         <button
           type="button"
           onClick={() => setIsMinimized(true)}
-          className="shrink-0 flex h-8 w-6 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"
+          className={`shrink-0 flex h-9 w-8 items-center justify-center rounded-lg transition ${toolBtnClass}`}
           title="Minimize Dock"
         >
-          <ChevronDown className="h-3.5 w-3.5" />
+          <ChevronDown className="h-4 w-4" strokeWidth={1.75} />
         </button>
       </div>
     </div>
