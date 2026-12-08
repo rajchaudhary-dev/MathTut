@@ -14,17 +14,18 @@ import {
   Camera,
 } from "lucide-react";
 import { MathRenderer } from "./MathRenderer";
+import { getThemeStyles } from "@/lib/theme";
+import type { MathSolutionPayload, ThemeMode } from "@/types/tutor";
 
-export interface MathSolutionPayload {
-  voiceSummary: string;
-  mistakeFound: boolean;
-  mistakeLocation?: string | null;
-  hint: string;
-  concept: string;
-  stepByStepSolution: string;
-  question?: string;
-  durationMs?: number;
-}
+export type { MathSolutionPayload };
+
+const TABS = [
+  { id: "guidance", label: "Hint & Guidance", icon: Lightbulb },
+  { id: "concept", label: "Key Concept", icon: BookOpen },
+  { id: "solution", label: "Full Steps", icon: CheckCircle2 },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
 
 interface TutorDrawerProps {
   isOpen: boolean;
@@ -34,7 +35,7 @@ interface TutorDrawerProps {
   errorMessage?: string | null;
   onRetry?: () => void;
   onViewSnapshot?: () => void;
-  theme?: "light" | "dark";
+  theme?: ThemeMode;
 }
 
 export function TutorDrawer({
@@ -47,23 +48,11 @@ export function TutorDrawer({
   onViewSnapshot,
   theme = "light",
 }: TutorDrawerProps) {
-  const isDark = theme === "dark";
-  const [activeTab, setActiveTab] = useState<"guidance" | "concept" | "solution">(
-    "guidance"
-  );
-  const [isSpeaking, setIsSpeaking] = useState(false);
+  const { isDark, islandClass, borderSubtle, mutedText, iconBtnClass } =
+    getThemeStyles(theme);
 
-  // Auto-play spoken voice summary when solution arrives
-  useEffect(() => {
-    if (solution?.voiceSummary && isOpen) {
-      speakSummary(solution.voiceSummary);
-    }
-    return () => {
-      if (typeof window !== "undefined") {
-        window.speechSynthesis?.cancel();
-      }
-    };
-  }, [solution, isOpen]);
+  const [activeTab, setActiveTab] = useState<TabId>("guidance");
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
   const speakSummary = (text: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -80,6 +69,17 @@ export function TutorDrawer({
     window.speechSynthesis.speak(utterance);
   };
 
+  useEffect(() => {
+    if (solution?.voiceSummary && isOpen) {
+      speakSummary(solution.voiceSummary);
+    }
+    return () => {
+      if (typeof window !== "undefined") {
+        window.speechSynthesis?.cancel();
+      }
+    };
+  }, [solution, isOpen]);
+
   const toggleSpeech = () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
 
@@ -93,21 +93,10 @@ export function TutorDrawer({
 
   if (!isOpen) return null;
 
-  const islandClass = isDark
-    ? "border border-white/[0.08] bg-[#232329] text-[#e3e3e8] shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_4px_16px_rgba(0,0,0,0.45)]"
-    : "border border-black/[0.06] bg-white text-[#1b1b1f] shadow-[0_0_0_1px_rgba(0,0,0,0.03),0_1px_4px_rgba(0,0,0,0.06),0_6px_16px_rgba(0,0,0,0.04)]";
-
-  const borderSubtle = isDark ? "border-white/[0.08]" : "border-black/[0.06]";
-  const mutedText = isDark ? "text-[#9b9ba8]" : "text-[#6b6b7b]";
-  const iconBtnClass = isDark
-    ? "text-[#9b9ba8] hover:bg-[#2e2d39] hover:text-[#e3e3e8]"
-    : "text-[#6b6b7b] hover:bg-[#f1f0ff] hover:text-[#1b1b1f]";
-
   return (
     <aside
       className={`fixed inset-0 sm:inset-auto sm:top-4 sm:right-4 sm:bottom-4 z-40 flex w-full sm:w-[376px] flex-col sm:rounded-xl transition-all duration-200 overflow-hidden ${islandClass}`}
     >
-      {/* Header */}
       <div
         className={`flex items-center justify-between border-b px-4 py-3 ${borderSubtle}`}
       >
@@ -122,9 +111,7 @@ export function TutorDrawer({
             <Sigma className="h-4 w-4" strokeWidth={2} />
           </div>
           <div>
-            <h2 className="text-sm font-semibold tracking-tight">
-              Math Tutor
-            </h2>
+            <h2 className="text-sm font-semibold tracking-tight">Math Tutor</h2>
             <p className={`text-[11px] ${mutedText}`}>
               {isLoading ? "Analyzing whiteboard..." : "Feedback & Solution"}
             </p>
@@ -223,7 +210,6 @@ export function TutorDrawer({
         </div>
       ) : solution ? (
         <>
-          {/* User Question Prompt pill */}
           {solution.question && (
             <div
               className={`border-b px-4 py-2 text-xs italic ${borderSubtle} ${
@@ -236,58 +222,32 @@ export function TutorDrawer({
             </div>
           )}
 
-          {/* Navigation Tabs */}
           <div
             className={`flex border-b px-3 pt-1.5 gap-1 ${borderSubtle} ${
               isDark ? "bg-[#1c1c21]" : "bg-[#fafafa]"
             }`}
           >
-            <button
-              onClick={() => setActiveTab("guidance")}
-              className={`flex items-center gap-1.5 border-b-2 px-2.5 py-2 text-xs font-medium transition ${
-                activeTab === "guidance"
-                  ? "border-[#6965db] text-[#6965db]"
-                  : `border-transparent ${mutedText} ${
-                      isDark ? "hover:text-[#e3e3e8]" : "hover:text-[#1b1b1f]"
-                    }`
-              }`}
-            >
-              <Lightbulb className="h-3.5 w-3.5" />
-              <span>Hint & Guidance</span>
-            </button>
-            <button
-              onClick={() => setActiveTab("concept")}
-              className={`flex items-center gap-1.5 border-b-2 px-2.5 py-2 text-xs font-medium transition ${
-                activeTab === "concept"
-                  ? "border-[#6965db] text-[#6965db]"
-                  : `border-transparent ${mutedText} ${
-                      isDark ? "hover:text-[#e3e3e8]" : "hover:text-[#1b1b1f]"
-                    }`
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>Key Concept</span>
-            </button>
-            <button
-              onClick={() => setActiveTab("solution")}
-              className={`flex items-center gap-1.5 border-b-2 px-2.5 py-2 text-xs font-medium transition ${
-                activeTab === "solution"
-                  ? "border-[#6965db] text-[#6965db]"
-                  : `border-transparent ${mutedText} ${
-                      isDark ? "hover:text-[#e3e3e8]" : "hover:text-[#1b1b1f]"
-                    }`
-              }`}
-            >
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>Full Steps</span>
-            </button>
+            {TABS.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                onClick={() => setActiveTab(id)}
+                className={`flex items-center gap-1.5 border-b-2 px-2.5 py-2 text-xs font-medium transition ${
+                  activeTab === id
+                    ? "border-[#6965db] text-[#6965db]"
+                    : `border-transparent ${mutedText} ${
+                        isDark ? "hover:text-[#e3e3e8]" : "hover:text-[#1b1b1f]"
+                      }`
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{label}</span>
+              </button>
+            ))}
           </div>
 
-          {/* Drawer Body Content */}
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
             {activeTab === "guidance" && (
               <div className="space-y-3">
-                {/* Spoken Explanation Card */}
                 <div
                   className={`rounded-xl border p-3.5 ${
                     isDark
@@ -317,7 +277,6 @@ export function TutorDrawer({
                   </p>
                 </div>
 
-                {/* Mistake Alert Banner */}
                 {solution.mistakeFound ? (
                   <div
                     className={`rounded-xl border p-3.5 ${
@@ -361,7 +320,6 @@ export function TutorDrawer({
                   </div>
                 )}
 
-                {/* Next Step Hint Card */}
                 {solution.hint && (
                   <div
                     className={`rounded-xl border p-3.5 ${
@@ -389,46 +347,42 @@ export function TutorDrawer({
             )}
 
             {activeTab === "concept" && (
-              <div className="space-y-3">
-                <div
-                  className={`rounded-xl border p-3.5 ${borderSubtle} ${
-                    isDark ? "bg-[#18181c]" : "bg-[#f8f8fc]"
-                  }`}
+              <div
+                className={`rounded-xl border p-3.5 ${borderSubtle} ${
+                  isDark ? "bg-[#18181c]" : "bg-[#f8f8fc]"
+                }`}
+              >
+                <h3
+                  className={`text-[11px] font-semibold mb-2 uppercase tracking-wider ${mutedText}`}
                 >
-                  <h3
-                    className={`text-[11px] font-semibold mb-2 uppercase tracking-wider ${mutedText}`}
-                  >
-                    Core Formula & Theory
-                  </h3>
-                  <MathRenderer
-                    content={solution.concept || "No specific theory required."}
-                    className="text-xs"
-                    theme={theme}
-                  />
-                </div>
+                  Core Formula & Theory
+                </h3>
+                <MathRenderer
+                  content={solution.concept || "No specific theory required."}
+                  className="text-xs"
+                  theme={theme}
+                />
               </div>
             )}
 
             {activeTab === "solution" && (
-              <div className="space-y-3">
-                <div
-                  className={`rounded-xl border p-3.5 ${borderSubtle} ${
-                    isDark ? "bg-[#18181c]" : "bg-[#f8f8fc]"
-                  }`}
+              <div
+                className={`rounded-xl border p-3.5 ${borderSubtle} ${
+                  isDark ? "bg-[#18181c]" : "bg-[#f8f8fc]"
+                }`}
+              >
+                <h3
+                  className={`text-[11px] font-semibold mb-2.5 uppercase tracking-wider ${mutedText}`}
                 >
-                  <h3
-                    className={`text-[11px] font-semibold mb-2.5 uppercase tracking-wider ${mutedText}`}
-                  >
-                    Step-by-Step Derivation
-                  </h3>
-                  <MathRenderer
-                    content={
-                      solution.stepByStepSolution || "Solution generated."
-                    }
-                    className="text-xs"
-                    theme={theme}
-                  />
-                </div>
+                  Step-by-Step Derivation
+                </h3>
+                <MathRenderer
+                  content={
+                    solution.stepByStepSolution || "Solution generated."
+                  }
+                  className="text-xs"
+                  theme={theme}
+                />
               </div>
             )}
           </div>

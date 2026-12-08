@@ -9,6 +9,8 @@ import {
   MessageSquare,
   Clock,
 } from "lucide-react";
+import { getThemeStyles } from "@/lib/theme";
+import type { ThemeMode } from "@/types/tutor";
 
 interface SnapshotModalProps {
   isOpen: boolean;
@@ -16,7 +18,7 @@ interface SnapshotModalProps {
   snapshotDataUrl: string | null;
   captureTimeMs?: number;
   question?: string | null;
-  theme?: "light" | "dark";
+  theme?: ThemeMode;
 }
 
 export function SnapshotModal({
@@ -29,7 +31,8 @@ export function SnapshotModal({
 }: SnapshotModalProps) {
   if (!isOpen || !snapshotDataUrl) return null;
 
-  const isDark = theme === "dark";
+  const { isDark, borderSubtle, mutedText, iconBtnClass } =
+    getThemeStyles(theme);
   const dataSizeKb = Math.round((snapshotDataUrl.length * 3) / 4 / 1024);
 
   const handleCopyBase64 = () => {
@@ -53,11 +56,8 @@ export function SnapshotModal({
             : "border-black/[0.08] bg-white text-[#1b1b1f] shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
         }`}
       >
-        {/* Header */}
         <div
-          className={`flex items-center justify-between border-b px-5 py-3.5 ${
-            isDark ? "border-white/[0.08]" : "border-black/[0.06]"
-          }`}
+          className={`flex items-center justify-between border-b px-5 py-3.5 ${borderSubtle}`}
         >
           <div className="flex items-center gap-2.5">
             <div
@@ -71,42 +71,27 @@ export function SnapshotModal({
             </div>
             <div>
               <h2 className="text-sm font-semibold">Canvas Snapshot</h2>
-              <p
-                className={`text-xs ${
-                  isDark ? "text-[#9b9ba8]" : "text-[#6b6b7b]"
-                }`}
-              >
+              <p className={`text-xs ${mutedText}`}>
                 Viewport image captured for analysis
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className={`rounded-lg p-1.5 transition ${
-              isDark
-                ? "text-[#9b9ba8] hover:bg-[#2e2d39] hover:text-[#e3e3e8]"
-                : "text-[#6b6b7b] hover:bg-[#f1f0ff] hover:text-[#1b1b1f]"
-            }`}
+            className={`rounded-lg p-1.5 transition ${iconBtnClass}`}
           >
             <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Question Prompt Banner */}
         {question && (
           <div
-            className={`border-b px-5 py-2.5 ${
-              isDark
-                ? "border-white/[0.08] bg-[#18181c]"
-                : "border-black/[0.06] bg-[#f8f8fc]"
+            className={`border-b px-5 py-2.5 ${borderSubtle} ${
+              isDark ? "bg-[#18181c]" : "bg-[#f8f8fc]"
             }`}
           >
             <div className="flex items-center gap-2">
-              <MessageSquare
-                className={`h-3.5 w-3.5 shrink-0 ${
-                  isDark ? "text-[#9b9ba8]" : "text-[#6b6b7b]"
-                }`}
-              />
+              <MessageSquare className={`h-3.5 w-3.5 shrink-0 ${mutedText}`} />
               <span className="text-xs italic truncate">
                 &ldquo;{question}&rdquo;
               </span>
@@ -114,7 +99,6 @@ export function SnapshotModal({
           </div>
         )}
 
-        {/* Image Preview Container */}
         <div
           className={`flex-1 overflow-auto p-5 flex flex-col items-center justify-center ${
             isDark ? "bg-[#18181c]" : "bg-[#f5f5fa]"
@@ -133,11 +117,8 @@ export function SnapshotModal({
             />
           </div>
 
-          {/* Factual metadata */}
           <div
-            className={`mt-3 flex flex-wrap items-center justify-center gap-3 text-xs ${
-              isDark ? "text-[#9b9ba8]" : "text-[#6b6b7b]"
-            }`}
+            className={`mt-3 flex flex-wrap items-center justify-center gap-3 text-xs ${mutedText}`}
           >
             <span>Size: ~{dataSizeKb} KB</span>
             {captureTimeMs !== undefined && (
@@ -148,11 +129,8 @@ export function SnapshotModal({
           </div>
         </div>
 
-        {/* Footer Actions */}
         <div
-          className={`flex items-center justify-end gap-2 border-t px-5 py-3.5 ${
-            isDark ? "border-white/[0.08]" : "border-black/[0.06]"
-          }`}
+          className={`flex items-center justify-end gap-2 border-t px-5 py-3.5 ${borderSubtle}`}
         >
           <button
             onClick={handleCopyBase64}
